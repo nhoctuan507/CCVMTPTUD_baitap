@@ -1,0 +1,31 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # Bước 1: Checkout mã nguồn từ GitHub
+      - name: Checkout source code
+        uses: actions/checkout@v4
+        
+      # Bước 2: Setup Docker Buildx
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        
+      # Bước 3: Đăng nhập vào Docker Hub bằng lệnh trực tiếp
+      - name: Log in to Docker Hub
+        run: echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u nhoctuan507 --password-stdin
+        
+      # Bước 4: Build image và Push lên Docker Hub (có tag)
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: nhoctuan507/phamthanhtuan-app:latest
